@@ -20,6 +20,8 @@ interface GridFloorProps {
   draggedModel: Model | null;
   /** 放置模型回调 */
   onPlaceModel: (modelId: string, position: Vector3) => void;
+  /** 取消放置回调 */
+  onCancelPlacement?: () => void;
   /** 网格大小，默认0.5米 */
   gridSize?: number;
   /** 是否显示网格线 */
@@ -34,6 +36,7 @@ export function GridFloor({
   classroomSize,
   draggedModel,
   onPlaceModel,
+  onCancelPlacement,
   gridSize = 0.5,
   showGridLines = true,
 }: GridFloorProps) {
@@ -171,6 +174,17 @@ export function GridFloor({
   };
 
   /**
+   * 处理右键点击取消选择
+   */
+  const handleContextMenu = (e: any) => {
+    e.preventDefault();
+    e.stopPropagation();
+    if (draggedModel && onCancelPlacement) {
+      onCancelPlacement();
+    }
+  };
+
+  /**
    * 创建预览几何体
    */
   const previewGeometry = useMemo(() => {
@@ -217,6 +231,7 @@ export function GridFloor({
         position={[0, 0.002, 0]}
         rotation={[-Math.PI / 2, 0, 0]}
         onClick={handleClick}
+        onContextMenu={handleContextMenu}
       >
         <planeGeometry args={[width, depth]} />
         <primitive object={gridMaterial} attach="material" />

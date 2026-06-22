@@ -17,7 +17,7 @@ import { useLevelStore } from '../../store/useLevelStore';
 import { useSceneStore } from '../../store/useSceneStore';
 import { useValidationStore } from '../../store/useValidationStore';
 import { DEFAULT_CONSTRAINTS, CONSTRAINT_CATEGORIES } from '../../data/constraints';
-import type { Level as DataLevel } from '../../data/levels';
+import type { Level as DataLevel } from '../../types/level';
 
 type TabType = 'constraints' | 'violations';
 

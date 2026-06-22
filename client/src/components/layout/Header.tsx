@@ -1,5 +1,5 @@
 import React from 'react';
-import { ArrowLeft, RotateCcw, Send, Star, Clock } from 'lucide-react';
+import { ArrowLeft, RotateCcw, Send, Star } from 'lucide-react';
 import { useLevelStore } from '../../store/useLevelStore';
 import { useSceneStore } from '../../store/useSceneStore';
 import { useValidationStore } from '../../store/useValidationStore';
@@ -10,7 +10,7 @@ export const Header: React.FC = () => {
   const { clearScene, devices } = useSceneStore();
   const { startValidation } = useValidationStore();
 
-  const currentLevel = LEVELS.find((l) => l.id.toString() === currentLevelId || l.id === Number(currentLevelId));
+  const currentLevel = LEVELS.find((l) => l.id === currentLevelId);
   const progress = currentLevelId ? userProgress.find((p) => p.levelId === currentLevelId) : null;
 
   const handleBack = () => {
@@ -36,7 +36,7 @@ export const Header: React.FC = () => {
 
   const placedCount = devices.length;
   const maxDevices = currentLevel
-    ? currentLevel.constraints.maxDesks + currentLevel.constraints.maxInstruments + 10
+    ? currentLevel.constraints.maxDeskCount + currentLevel.constraints.maxInstrumentCount + 10
     : 0;
 
   return (
@@ -61,12 +61,6 @@ export const Header: React.FC = () => {
               <span className="px-2 py-0.5 bg-slate-700 rounded">
                 难度：{DIFFICULTY_LABELS[currentLevel.difficulty] || '未知'}
               </span>
-              {currentLevel.timeLimit && (
-                <span className="flex items-center gap-1">
-                  <Clock className="w-3 h-3" />
-                  {Math.floor(currentLevel.timeLimit / 60)}分钟限时
-                </span>
-              )}
             </div>
           )}
         </div>

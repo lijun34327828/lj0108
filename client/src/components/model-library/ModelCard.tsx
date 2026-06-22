@@ -1,5 +1,5 @@
-import React, { useRef, useEffect } from 'react';
-import { GripVertical, Maximize2 } from 'lucide-react';
+import React, { useRef, useEffect, useCallback } from 'react';
+import { GripVertical, Maximize2, Check } from 'lucide-react';
 import type { Model } from '../../types/model';
 import { useSceneStore } from '../../store/useSceneStore';
 
@@ -11,8 +11,9 @@ interface ModelCardProps {
 
 export const ModelCard: React.FC<ModelCardProps> = ({ model, placedCount, maxCount }) => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const { setDraggedModel } = useSceneStore();
+  const { draggedModel, setDraggedModel } = useSceneStore();
   const isMaxed = placedCount >= maxCount;
+  const isSelected = draggedModel?.id === model.id;
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -136,38 +137,39 @@ export const ModelCard: React.FC<ModelCardProps> = ({ model, placedCount, maxCou
     ctx.stroke();
   }, [model]);
 
-  const handleDragStart = (e: React.DragEvent) => {
-    if (isMaxed) {
-      e.preventDefault();
-      return;
+  const handleClick = useCallback(() => {
+    if (isMaxed) return;
+    if (isSelected) {
+      setDraggedModel(null);
+    } else {
+      setDraggedModel(model);
     }
-    e.dataTransfer.effectAllowed = 'copy';
-    e.dataTransfer.setData('modelId', model.id);
-    setDraggedModel(model);
-  };
-
-  const handleDragEnd = () => {
-    setDraggedModel(null);
-  };
+  }, [isMaxed, isSelected, model, setDraggedModel]);
 
   return (
     <div
-      draggable={!isMaxed}
-      onDragStart={handleDragStart}
-      onDragEnd={handleDragEnd}
+      onClick={handleClick}
       className={`
-        relative p-3 bg-slate-700/50 rounded-lg border transition-all cursor-grab active:cursor-grabbing
+        relative p-3 bg-slate-700/50 rounded-lg border transition-all cursor-pointer
         ${isMaxed
           ? 'border-slate-600 opacity-50 cursor-not-allowed'
+          : isSelected
+          ? 'border-emerald-500 bg-emerald-500/10 shadow-lg shadow-emerald-500/20'
           : 'border-slate-600 hover:border-emerald-500 hover:bg-slate-700 hover:shadow-lg hover:shadow-emerald-500/10'
         }
       `}
     >
+      {isSelected && (
+        <div className="absolute top-2 left-2 flex items-center justify-center w-5 h-5 bg-emerald-500 rounded-full">
+          <Check className="w-3 h-3 text-white" />
+        </div>
+      )}
+
       <div className="absolute top-2 right-2 flex items-center gap-1">
         <div
           className={`
             px-1.5 py-0.5 text-xs font-medium rounded
-            ${isMaxed ? 'bg-red-500/20 text-red-400' : 'bg-slate-600 text-slate-300'}
+            ${isMaxed ? 'bg-red-500/20 text-red-400' : isSelected ? 'bg-emerald-500/20 text-emerald-400' : 'bg-slate-600 text-slate-300'}
           `}
         >
           {placedCount}/{maxCount}
@@ -175,7 +177,7 @@ export const ModelCard: React.FC<ModelCardProps> = ({ model, placedCount, maxCou
       </div>
 
       <div className="flex items-start gap-2">
-        <div className="p-1.5 bg-slate-800 rounded text-slate-400 hover:text-slate-200 transition-colors">
+        <div className={`p-1.5 rounded transition-colors ${isSelected ? 'bg-emerald-500/20 text-emerald-400' : 'bg-slate-800 text-slate-400'}`}>
           <GripVertical className="w-4 h-4" />
         </div>
 

@@ -2,7 +2,7 @@
  * 主3D场景组件
  * 使用 @react-three/fiber 的 Canvas 包裹整个场景，集成所有子组件
  */
-import { useRef, useMemo } from 'react';
+import { useRef, useMemo, useEffect, useCallback } from 'react';
 import { Canvas } from '@react-three/fiber';
 import {
   OrbitControls,
@@ -65,13 +65,18 @@ function SceneContent({ showStats = false }: SceneContentProps) {
   };
 
   /**
-   * 处理放置新模型
+   * 处理放置新模型 - 保持选中状态以支持连续摆放
    */
-  const handlePlaceModel = (modelId: string, position: Vector3) => {
+  const handlePlaceModel = useCallback((modelId: string, position: Vector3) => {
     addDevice(modelId, position);
-    // 放置后清除拖拽状态
+  }, [addDevice]);
+
+  /**
+   * 处理取消放置
+   */
+  const handleCancelPlacement = useCallback(() => {
     setDraggedModel(null);
-  };
+  }, [setDraggedModel]);
 
   /**
    * 处理画布空白区域点击（取消选中）
@@ -79,6 +84,19 @@ function SceneContent({ showStats = false }: SceneContentProps) {
   const handleCanvasClick = () => {
     selectDevice(null);
   };
+
+  /**
+   * ESC 快捷键取消选中
+   */
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && draggedModel) {
+        setDraggedModel(null);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [draggedModel, setDraggedModel]);
 
   /**
    * 计算初始相机位置
@@ -154,6 +172,7 @@ function SceneContent({ showStats = false }: SceneContentProps) {
         classroomSize={classroomSize}
         draggedModel={draggedModel}
         onPlaceModel={handlePlaceModel}
+        onCancelPlacement={handleCancelPlacement}
         gridSize={0.5}
         showGridLines={true}
       />
@@ -209,8 +228,24 @@ interface ThreeSceneProps {
  * 包裹 Canvas 并渲染所有场景内容
  */
 export function ThreeScene({ className = '', showStats = false }: ThreeSceneProps) {
+  const { draggedModel, setDraggedModel } = useSceneStore();
+
   return (
-    <div className={`w-full h-full ${className}`}>
+    <div className={`w-full h-full relative ${className}`}>
+      {draggedModel && (
+        <div className="absolute top-4 left-1/2 -translate-x-1/2 z-10 bg-emerald-500/90 text-white px-4 py-2 rounded-lg shadow-lg flex items-center gap-3 backdrop-blur-sm">
+          <span className="text-sm font-medium">
+            正在放置：<strong>{draggedModel.name}</strong>
+          </span>
+          <span className="text-xs opacity-90">点击地面放置 | 右键或 ESC 取消</span>
+          <button
+            onClick={() => setDraggedModel(null)}
+            className="ml-2 px-2 py-0.5 bg-white/20 hover:bg-white/30 rounded text-xs transition-colors"
+          >
+            取消
+          </button>
+        </div>
+      )}
       <Canvas
         shadows
         gl={{

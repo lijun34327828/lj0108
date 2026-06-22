@@ -7,7 +7,7 @@ import { useLevelStore } from '../../store/useLevelStore';
 import { useSceneStore } from '../../store/useSceneStore';
 import { MODELS } from '../../data/models';
 import type { ModelCategory, Model } from '../../types/model';
-import type { Level as DataLevel } from '../../data/levels';
+import type { Level as DataLevel } from '../../types/level';
 
 const categoryMap: Record<string, ModelCategory> = {
   desk: 'desk',
@@ -78,7 +78,7 @@ export const ModelLibrary: React.FC = () => {
           </div>
           <div>
             <h2 className="text-base font-semibold text-white">模型库</h2>
-            <p className="text-xs text-slate-400">拖拽模型到场景中</p>
+            <p className="text-xs text-slate-400">点击选择模型，再点击场景放置</p>
           </div>
         </div>
       </div>
